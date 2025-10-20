@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Theme override for a views YSE Slider style.
+ *
+ * Available variables:
+ * - view: The view object.
+ * - rows: A list of the view's row items.
+ *   - attributes: HTML attributes for each row.
+ *   - content: The row's content.
+ * - title: The view's title.
+ * - options: Style options configured in the view.
+ *
+ * @see template_preprocess_views_view_yse_slider()
+ */
+#}
+{% if title %}
+  <h3>{{ title }}</h3>
+{% endif %}
+
+<div class="section--yse-slider {{ options.wrapper_class }}{% if options.layout %} layout-{{ options.layout }}{% endif %}">
+  {% for row in rows %}
+    <div{{ row.attributes.addClass('yse-slider-item') }}>
+      {{ row.content }}
+    </div>
+  {% endfor %}
+</div>

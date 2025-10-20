@@ -1,0 +1,46 @@
+/**
+ * @file
+ * Base CSS for YSE Views Style Plugins.
+ */
+
+/* YSE Slider Styles */
+.section--yse-slider {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+}
+
+.yse-slider-item {
+  flex-shrink: 0;
+  min-width: 300px;
+}
+
+/* Layout Options */
+.section--yse-slider.layout-one-up {
+  flex-direction: column;
+}
+
+.section--yse-slider.layout-one-up .yse-slider-item {
+  flex-basis: 100%;
+  min-width: 100%;
+}
+
+.section--yse-slider.layout-two-up .yse-slider-item {
+  flex-basis: 50%;
+  min-width: 50%;
+}
+
+.section--yse-slider.layout-three-up .yse-slider-item {
+  flex-basis: 33.333%;
+  min-width: 33.333%;
+}
+
+.section--yse-slider.layout-four-up .yse-slider-item {
+  flex-basis: 25%;
+  min-width: 25%;
+}
+
+.section--yse-slider.layout-five-up .yse-slider-item {
+  flex-basis: 20%;
+  min-width: 20%;
+}

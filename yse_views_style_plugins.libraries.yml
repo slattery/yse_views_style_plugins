@@ -1,0 +1,6 @@
+yse-views-style-plugins:
+  version: 1.x
+  css:
+    theme:
+      css/yse-views-style-plugins.css: {}
+

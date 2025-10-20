@@ -1,0 +1,4 @@
+services:
+  yse_views_style_plugins.filter_discovery:
+    class: Drupal\yse_views_style_plugins\Service\YseViewFilterDiscovery
+    arguments: ['@entity_type.manager']

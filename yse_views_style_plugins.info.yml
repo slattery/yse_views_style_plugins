@@ -1,0 +1,6 @@
+name: YSE Views Style Plugins
+description: A collection of custom Views style plugins for rendering views in various formats.
+type: module
+core_version_requirement: ^10
+package: YSE
+version: 1.0.0

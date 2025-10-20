@@ -1,0 +1,92 @@
+<?php
+
+/**
+ * @file
+ * Module file for YSE Views Style Plugins.
+ */
+
+/**
+ * Prepares variables for YSE Slider views templates.
+ *
+ * @param array $variables
+ *   An associative array containing:
+ *   - view: The view object.
+ *   - rows: An array of row items.
+ */
+function template_preprocess_views_view_yse_slider(&$variables) {
+  // The base preprocessing happens in template_preprocess_views_view_unformatted()
+  // which handles rows, attributes, etc.
+  template_preprocess_views_view_unformatted($variables);
+  // unformatted does not expose plugin options
+  //$view = $variables['view'];
+  //$variables['options'] = $view->style_plugin->options;
+  //now run our func to populate more variables
+  yse_views_style_plugins_preprocess_views_view_unformatted($variables);
+}
+
+function template_preprocess_views_view_yse_gridx(&$variables) {
+  // The base preprocessing happens in template_preprocess_views_view_unformatted()
+  // which handles rows, attributes, etc.
+  template_preprocess_views_view_unformatted($variables);
+  // assign options and other variables
+  yse_views_style_plugins_preprocess_views_view_unformatted($variables);
+}
+
+
+function yse_views_style_plugins_preprocess_views_view_unformatted(&$variables) {
+  $view = $variables['view'];
+  // Expose plugin options to twig
+  $variables['options'] = $view->style_plugin->options;
+  // Expose filtered content types so twig can assign classes early on
+  $display_id = $view->current_display;
+  //this is tied to yse_views_stratify - need to clean this up or declare deps
+  if (
+      (strpos($display_id, 'exclusive_rows') !== FALSE)
+      ||
+      (strpos($display_id, 'remainder_rows') !== FALSE)
+  ){
+    /** @var \Drupal\yse_views_style_plugins\Service\YseViewFilterDiscovery $discovery */
+    $discovery = \Drupal::service('yse_views_style_plugins.filter_discovery');
+    // Machine names for content type filter.
+    $selected_types = $discovery->getSelectedFilterValues($view, 'type');
+    if (!empty($selected_types)){
+      $variables['filtered_types'] = $selected_types;
+    }
+  }
+}
+
+function yse_views_style_plugins_theme_suggestions_views_view_fields_alter(array &$suggestions, array $variables) {
+  // Check if the current view has a style plugin.
+  if (isset($variables['view']) && $variables['view'] instanceof \Drupal\views\ViewExecutable) {
+    $style_plugin_id = $variables['view']->style_plugin->getPluginId();
+    // would be cool if we had our own plugin manager to automagically do this.
+    if (in_array($style_plugin_id, ['yse_slider', 'yse_gridx'])){
+    // Add a suggestion based on the style plugin ID.
+      $suggestions[] = 'views_view_fields__' . $style_plugin_id;
+    }
+  }
+}
+
+
+function yse_views_style_plugins_preprocess_views_view(array &$variables) {
+  $view = $variables['view'];
+  //how much do I want to restrict this?
+  $display_id = $view->current_display;
+  //this is tied to yse_views_stratify - need to clean this up or declare deps
+  if (
+      (strpos($display_id, 'exclusive_rows') !== FALSE)
+      ||
+      (strpos($display_id, 'remainder_rows') !== FALSE)
+  ){
+    /** @var \Drupal\yse_views_style_plugins\Service\YseViewFilterDiscovery $discovery */
+    $discovery = \Drupal::service('yse_views_style_plugins.filter_discovery');
+    // Machine names for content type filter.
+    $selected_types = $discovery->getSelectedFilterValues($view, 'type');
+    if (!empty($selected_types)){
+      $variables['filtered_types'] = $selected_types;
+    }
+    // Labels for taxonomy term filter.
+    //$selected_tag_labels = $discovery->getSelectedFilterLabels($view, 'field_tags', 'taxonomy_term');
+    //$variables['selected_tag_labels'] = $selected_tag_labels;
+  }
+}
