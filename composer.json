@@ -1,0 +1,6 @@
+{
+  "name": "slattery/yse_views_style_plugins",
+  "description": "Support for twig-based views area displays",
+  "type": "drupal-custom-module",
+  "license": "GPL-2.0-or-later"
+}
