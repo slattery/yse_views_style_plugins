@@ -30,7 +30,7 @@ function yse_views_style_plugins_preprocess_views_view_unformatted(&$variables) 
 function yse_views_style_plugins_theme_suggestions_views_view_fields_alter(array &$suggestions, array $variables) {
   // Check if the current view has a style plugin.
   if (isset($variables['view']) && $variables['view'] instanceof \Drupal\views\ViewExecutable) {
-    $style_plugin_id = $variables['view']->style_plugin->getPluginId();
+    $style_plugin_id = $variables['view']->style_plugin?->getPluginId();
     // would be cool if we had our own plugin manager to automagically do this.
     if (in_array($style_plugin_id, ['yse_slider', 'yse_gridx'])){
     // Add a suggestion based on the style plugin ID.

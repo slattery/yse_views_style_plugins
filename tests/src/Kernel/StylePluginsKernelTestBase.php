@@ -126,4 +126,12 @@ abstract class StylePluginsKernelTestBase extends KernelTestBase {
     return $html;
   }
 
+  /**
+   * Turns on the test theme, whose templates print their variables.
+   */
+  protected function useTestTheme(): void {
+    $this->container->get('theme_installer')->install(['yse_views_style_plugins_theme']);
+    $this->config('system.theme')->set('default', 'yse_views_style_plugins_theme')->save();
+  }
+
 }
