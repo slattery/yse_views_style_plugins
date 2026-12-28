@@ -1,6 +1,10 @@
 {
   "name": "slattery/yse_views_style_plugins",
-  "description": "Support for twig-based views area displays",
+  "description": "Adds two formats to Views, YSE Slider and YSE GridX, for themes to style.",
   "type": "drupal-custom-module",
-  "license": "GPL-2.0-or-later"
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.3",
+    "drupal/core": "^11.5"
+  }
 }
