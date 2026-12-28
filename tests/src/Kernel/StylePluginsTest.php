@@ -35,7 +35,7 @@ class StylePluginsTest extends StylePluginsKernelTestBase {
     $this->renderDisplay('plain');
     $wrappers = $this->cssSelect("div.section--$class");
     $this->assertCount(1, $wrappers);
-    $this->assertSame("section--$class", trim((string) $wrappers[0]['class']));
+    $this->assertSame("section--$class", trim((string) $wrappers[0]['class'], ' '));
     $items = $this->cssSelect("div.section--$class > div.$class-item");
     $this->assertCount(2, $items);
     $this->assertStringContainsString('One article', $items[0]->asXML());

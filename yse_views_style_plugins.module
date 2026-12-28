@@ -5,60 +5,60 @@
  * Module file for YSE Views Style Plugins.
  */
 
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_preprocess_HOOK() for views-view-unformatted.html.twig.
+ *
+ * The templates of the two styles get the same variables.
+ *
+ * @see \Drupal\yse_views_style_plugins\Hook\YseViewsStylePluginsThemeHooks
+ */
 function yse_views_style_plugins_preprocess_views_view_unformatted(&$variables) {
+  // Expose plugin options to twig.
+  $variables['options'] = $variables['view']->style_plugin->options;
+  _yse_views_style_plugins_add_filtered_types($variables);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for views-view.html.twig.
+ */
+function yse_views_style_plugins_preprocess_views_view(array &$variables) {
+  _yse_views_style_plugins_add_filtered_types($variables);
+}
+
+/**
+ * Adds the content types that the view is filtered on as "filtered_types".
+ *
+ * Only for displays with the machine names that yse_views_stratify uses. That
+ * module does not have to be installed.
+ *
+ * @param array $variables
+ *   The variables of a template, with the view as "view".
+ */
+function _yse_views_style_plugins_add_filtered_types(array &$variables): void {
   $view = $variables['view'];
-  // Expose plugin options to twig
-  $variables['options'] = $view->style_plugin->options;
-  // Expose filtered content types so twig can assign classes early on
   $display_id = $view->current_display;
-  //this is tied to yse_views_stratify - need to clean this up or declare deps
-  if (
-      (strpos($display_id, 'exclusive_rows') !== FALSE)
-      ||
-      (strpos($display_id, 'remainder_rows') !== FALSE)
-  ){
-    /** @var \Drupal\yse_views_style_plugins\Service\YseViewFilterDiscovery $discovery */
-    $discovery = \Drupal::service('yse_views_style_plugins.filter_discovery');
-    // Machine names for content type filter.
-    $selected_types = $discovery->getSelectedFilterValues($view, 'type');
-    if (!empty($selected_types)){
-      $variables['filtered_types'] = $selected_types;
-    }
+  if (!str_contains($display_id, 'exclusive_rows') && !str_contains($display_id, 'remainder_rows')) {
+    return;
+  }
+  $types = \Drupal::service('yse_views_style_plugins.filter_discovery')
+    ->getSelectedFilterValues($view, 'type');
+  if ($types) {
+    $variables['filtered_types'] = $types;
   }
 }
 
+/**
+ * Implements hook_theme_suggestions_HOOK_alter() for views_view_fields.
+ *
+ * Adds a suggestion for the rows of each of the two styles.
+ */
 function yse_views_style_plugins_theme_suggestions_views_view_fields_alter(array &$suggestions, array $variables) {
-  // Check if the current view has a style plugin.
-  if (isset($variables['view']) && $variables['view'] instanceof \Drupal\views\ViewExecutable) {
+  if (isset($variables['view']) && $variables['view'] instanceof ViewExecutable) {
     $style_plugin_id = $variables['view']->style_plugin?->getPluginId();
-    // would be cool if we had our own plugin manager to automagically do this.
-    if (in_array($style_plugin_id, ['yse_slider', 'yse_gridx'])){
-    // Add a suggestion based on the style plugin ID.
+    if (in_array($style_plugin_id, ['yse_slider', 'yse_gridx'])) {
       $suggestions[] = 'views_view_fields__' . $style_plugin_id;
     }
-  }
-}
-
-
-function yse_views_style_plugins_preprocess_views_view(array &$variables) {
-  $view = $variables['view'];
-  //how much do I want to restrict this?
-  $display_id = $view->current_display;
-  //this is tied to yse_views_stratify - need to clean this up or declare deps
-  if (
-      (strpos($display_id, 'exclusive_rows') !== FALSE)
-      ||
-      (strpos($display_id, 'remainder_rows') !== FALSE)
-  ){
-    /** @var \Drupal\yse_views_style_plugins\Service\YseViewFilterDiscovery $discovery */
-    $discovery = \Drupal::service('yse_views_style_plugins.filter_discovery');
-    // Machine names for content type filter.
-    $selected_types = $discovery->getSelectedFilterValues($view, 'type');
-    if (!empty($selected_types)){
-      $variables['filtered_types'] = $selected_types;
-    }
-    // Labels for taxonomy term filter.
-    //$selected_tag_labels = $discovery->getSelectedFilterLabels($view, 'field_tags', 'taxonomy_term');
-    //$variables['selected_tag_labels'] = $selected_tag_labels;
   }
 }

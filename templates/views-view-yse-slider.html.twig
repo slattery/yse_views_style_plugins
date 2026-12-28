@@ -1,17 +1,23 @@
 {#
 /**
  * @file
- * Theme override for a views YSE Slider style.
+ * Default theme implementation for the YSE Slider style.
  *
  * Available variables:
  * - view: The view object.
  * - rows: A list of the view's row items.
  *   - attributes: HTML attributes for each row.
  *   - content: The row's content.
- * - title: The view's title.
- * - options: Style options configured in the view.
+ * - title: The title of a group of rows. It is empty, because this style does
+ *   not support grouping.
+ * - options: Style options configured in the view, such as wrapper_class and
+ *   layout.
+ * - filtered_types: The content types that the view is filtered on. Only set
+ *   for displays with exclusive_rows or remainder_rows in the machine name.
  *
- * @see template_preprocess_views_view_yse_slider()
+ * @see \Drupal\yse_views_style_plugins\Hook\YseViewsStylePluginsThemeHooks::preprocessViewsViewYseSlider()
+ *
+ * @ingroup themeable
  */
 #}
 {% if title %}
