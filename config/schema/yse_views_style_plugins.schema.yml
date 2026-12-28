@@ -1,0 +1,21 @@
+views.style.yse_slider:
+  type: views_style
+  label: 'YSE Slider'
+  mapping:
+    wrapper_class:
+      type: string
+      label: 'Wrapper class'
+    layout:
+      type: string
+      label: 'Layout'
+
+views.style.yse_gridx:
+  type: views_style
+  label: 'YSE GridX'
+  mapping:
+    wrapper_class:
+      type: string
+      label: 'Wrapper class'
+    layout:
+      type: string
+      label: 'Layout'

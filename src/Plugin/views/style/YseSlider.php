@@ -3,19 +3,20 @@
 namespace Drupal\yse_views_style_plugins\Plugin\views\style;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsStyle;
 use Drupal\views\Plugin\views\style\StylePluginBase;
 
 /**
- * Style plugin to render rows in a custom slider format.
- *
- * @ViewsStyle(
- *   id = "yse_slider",
- *   title = @Translation("YSE Slider"),
- *   help = @Translation("Renders rows for a custom slider."),
- *   theme = "views_view_yse_slider",
- *   display_types = {"normal"}
- * )
+ * Style plugin to render rows for a custom slider.
  */
+#[ViewsStyle(
+  id: 'yse_slider',
+  title: new TranslatableMarkup('YSE Slider'),
+  help: new TranslatableMarkup('Renders rows for a custom slider.'),
+  theme: 'views_view_yse_slider',
+  display_types: ['normal'],
+)]
 class YseSlider extends StylePluginBase {
 
   /**

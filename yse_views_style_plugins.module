@@ -5,34 +5,6 @@
  * Module file for YSE Views Style Plugins.
  */
 
-/**
- * Prepares variables for YSE Slider views templates.
- *
- * @param array $variables
- *   An associative array containing:
- *   - view: The view object.
- *   - rows: An array of row items.
- */
-function template_preprocess_views_view_yse_slider(&$variables) {
-  // The base preprocessing happens in template_preprocess_views_view_unformatted()
-  // which handles rows, attributes, etc.
-  template_preprocess_views_view_unformatted($variables);
-  // unformatted does not expose plugin options
-  //$view = $variables['view'];
-  //$variables['options'] = $view->style_plugin->options;
-  //now run our func to populate more variables
-  yse_views_style_plugins_preprocess_views_view_unformatted($variables);
-}
-
-function template_preprocess_views_view_yse_gridx(&$variables) {
-  // The base preprocessing happens in template_preprocess_views_view_unformatted()
-  // which handles rows, attributes, etc.
-  template_preprocess_views_view_unformatted($variables);
-  // assign options and other variables
-  yse_views_style_plugins_preprocess_views_view_unformatted($variables);
-}
-
-
 function yse_views_style_plugins_preprocess_views_view_unformatted(&$variables) {
   $view = $variables['view'];
   // Expose plugin options to twig
