@@ -1,0 +1,6 @@
+name: 'YSE Views Style Plugins test theme'
+type: theme
+description: 'Templates for the tests of YSE Views Style Plugins.'
+base theme: false
+core_version_requirement: ^11.5
+hidden: true

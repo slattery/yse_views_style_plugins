@@ -27,7 +27,7 @@ class YseViewFilterDiscovery {
   /**
    * Get selected filter values for a given filter ID in a View.
    *
-   * Works with both configured and exposed filters.
+   * Works with both configured and exposed filters. Build the view first.
    *
    * @param \Drupal\views\ViewExecutable $view
    *   The View executable object.
@@ -35,24 +35,37 @@ class YseViewFilterDiscovery {
    *   The Views filter ID, e.g. 'type', 'field_tags', 'uid'.
    *
    * @return string[]
-   *   An array of raw filter values (machine names, IDs, etc.).
+   *   An array of raw filter values (machine names, IDs, etc.). It is empty if
+   *   the view has no such filter, or if the filter excludes its values. It has
+   *   the value 'All' if a visitor chose "- Any -".
    */
   public function getSelectedFilterValues(ViewExecutable $view, string $filter_id): array {
-    $values = [];
+    $filter = $view->filter[$filter_id] ?? NULL;
+    // The values of filters such as "Is none of" are those not shown.
+    if (!$filter || in_array($filter->operator, ['not in', 'not', '!='], TRUE)) {
+      return [];
+    }
 
-    // 1. Gather exposed user input (from the exposed filter form).
-    $exposed_input = $view->getExposedInput();
-    if (isset($exposed_input[$filter_id]) && !empty($exposed_input[$filter_id])) {
-      $values = (array) $exposed_input[$filter_id];
+    // 1. Use the choice of the visitor, if the filter is exposed.
+    $values = [];
+    if ($filter->isExposed()) {
+      $grouped = $filter->isAGroup();
+      $identifier = $filter->options[$grouped ? 'group_info' : 'expose']['identifier'];
+      $input = $view->getExposedInput()[$identifier] ?? NULL;
+      // For grouped filters, the input is the number of the group, and Views
+      // has set the values of that group on the filter.
+      if (!empty($input) && (!$grouped || $input === 'All')) {
+        $values = (array) $input;
+      }
     }
 
     // 2. Fallback to configured filter values.
-    if (empty($values) && isset($view->filter[$filter_id])) {
-      $values = (array) $view->filter[$filter_id]->value;
+    if (empty($values)) {
+      $values = (array) $filter->value;
     }
 
     // 3. Normalize (remove empties, duplicates).
-    return array_filter(array_unique($values));
+    return array_filter(array_unique(array_filter($values, 'is_scalar')));
   }
 
   /**

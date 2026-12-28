@@ -1,155 +1,123 @@
 # YSE Views Style Plugins
 
-A collection of custom Views style plugins for rendering views in various formats.
+## Introduction
 
-## Overview
+This module adds two formats to Views:
 
-This module provides custom Views style plugins that extend Drupal's default view formatting options. Currently includes:
+- **YSE Slider**, for rows next to each other that scroll sideways
+- **YSE GridX**, for rows in a grid
 
-- **YSE Slider** - Renders view rows in a horizontal scrollable slider format
-
-## Installation
-
-1. Install with composer
-2. Enable the module:
-   ```bash
-   drush en yse_views_style_plugins
-   ```
-3. Clear the Drupal cache:
-   ```bash
-   drush cr
-   ```
-
-## Usage
-
-### YSE Slider
-
-The YSE Slider style plugin renders view rows in a horizontal scrollable container.
-
-#### Configuration
-
-1. Create or edit a View
-2. Under **Format**, select **YSE Slider**
-3. Configure the following options:
-   - **Wrapper class**: Add custom CSS classes to the wrapper element (optional)
-
-#### Template Variables
-
-The `views-view-yse-slider.html.twig` template receives:
-
-- `view` - The view object
-- `rows` - Array of rendered row items
-- `title` - The view's title
-- `options` - Plugin configuration options
-  - `wrapper_class` - Custom CSS classes from settings
-
-#### HTML Output
-
-```html
-<h3>View Title</h3>
-<div class="yse-slider-wrapper custom-class">
-  <div class="yse-slider-item">
-    <!-- Row content -->
-  </div>
-  <div class="yse-slider-item">
-    <!-- Row content -->
-  </div>
-</div>
-```
-
-## CSS Classes
-
-### Base Classes
-
-- `.yse-slider-wrapper` - Main container for slider
-- `.yse-slider-item` - Individual slide item
-
-### Styling
-
-Default CSS provides:
-- Flexbox layout for horizontal scrolling
-- 1rem gap between items
-- 300px minimum width per item
-
-Customize by editing `css/yse-views-style-plugins.css`
-
-## JavaScript
-
-The module includes a base JavaScript behavior file at `js/yse-views-style-plugins.js`. Add slider-specific JavaScript initialization and event handling here.
-
-The library `yse-views-style-plugins` is available for attachment to other modules or themes.
-
-## File Structure
-
-```
-yse_views_style_plugins/
-├── src/Plugin/views/style/
-│   └── YseSlider.php              # Slider style plugin
-├── templates/
-│   └── views-view-yse-slider.html.twig  # Slider template
-├── css/
-│   └── yse-views-style-plugins.css       # Base styling
-├── js/
-│   └── yse-views-style-plugins.js        # Base JavaScript
-├── yse_views_style_plugins.info.yml      # Module metadata
-├── yse_views_style_plugins.module        # Hook implementations
-├── yse_views_style_plugins.libraries.yml # Library definitions
-└── README.md                             # This file
-```
-
-## Adding New Style Plugins
-
-To add additional style plugins (e.g., Carousel, Masonry):
-
-1. Create a new plugin class in `src/Plugin/views/style/YseCarousel.php`
-2. Create corresponding template at `templates/views-view-yse-carousel.html.twig`
-3. Add preprocessing function to `.module` file if needed:
-   ```php
-   function template_preprocess_views_view_yse_carousel(&$variables) {
-     template_preprocess_views_view_unformatted($variables);
-     // Custom preprocessing
-   }
-   ```
-4. Clear cache: `drush cr`
-
-## Development
-
-### Cache Clearing
-
-After modifying plugin files or templates, clear the cache:
-
-```bash
-drush cr
-```
-
-### Debugging
-
-View cache debug information:
-
-```bash
-drush config:get views.settings
-```
-
-Check for PHP errors:
-
-```bash
-drush watchdog:show --count=20
-```
+The formats only add HTML and CSS classes for a layout. The theme provides the
+styling: see [Styling](#styling).
 
 ## Requirements
 
-- Drupal 10+
-- Views module (core)
+- Drupal 11.5 or later, with the Views module
+- PHP 8.3 or later
 
-## Compatibility
+Sites on Drupal 10 should stay on version 1.
 
-- PHP 8.3+
-- Drupal 10+
+## Installation
 
-## License
+Install as you would any custom Drupal module. If this repository is listed in
+your project's `composer.json`:
 
-Follows Drupal project licensing
+```bash
+composer require slattery/yse_views_style_plugins:^3.0
+drush pm:install yse_views_style_plugins
+```
 
-## Support
+## Updating from version 1
 
-For issues or questions, refer to the drupal-views-plan.md for implementation details.
+Clear the caches. There are no database updates. The HTML of the two formats has
+not changed.
+
+The template variable `filtered_types` (see [Templates](#templates)) can change:
+
+- **"Is none of" filters no longer set it.** Before, it had the content types
+  that the view does *not* show. Check the theme if it uses the variable.
+- It no longer takes a value from the address, such as `?type=page`, if the
+  filter is not exposed.
+- Exposed filters with another name in the address than `type`, and grouped
+  filters, now work.
+
+The functions `template_preprocess_views_view_yse_slider()` and
+`template_preprocess_views_view_yse_gridx()` are gone. Drupal 11.3 deprecates
+such functions. Preprocess functions in themes and other modules still work.
+
+## Configuration
+
+1. Create or edit a view. Under *Format*, choose *YSE Slider* or *YSE GridX*.
+2. In the settings of the format, set:
+   - **Wrapper class**: one or more CSS classes for the element around the rows.
+   - **Layout**: how many items to show next to each other. Leave it blank to
+     use the default of the theme. YSE GridX has one to three, YSE Slider one
+     to five.
+   - **Row class** (YSE Slider only): CSS classes for each row. *Add views row
+     classes* has no effect.
+3. Save the view.
+
+## Styling
+
+This is the HTML of a slider with the wrapper class `news` and the layout *Three
+Up*. A grid has `gridx` in place of `slider`.
+
+```html
+<div class="section--yse-slider news layout-three-up">
+  <div class="yse-slider-item">...</div>
+  <div class="yse-slider-item">...</div>
+</div>
+```
+
+The layout classes are `layout-one-up`, `layout-two-up`, `layout-three-up`,
+`layout-four-up` and `layout-five-up`.
+
+The module has basic CSS for the slider, not for the grid. **It is not loaded by
+default.** To use it, attach the library in a copy of the template in the theme:
+
+```twig
+{{ attach_library('yse_views_style_plugins/yse-views-style-plugins') }}
+```
+
+### Templates
+
+Copy these templates to the theme to change the HTML:
+
+| Template | Used for |
+|---|---|
+| `views-view-yse-slider.html.twig` | The rows of a slider |
+| `views-view-yse-gridx.html.twig` | The rows of a grid |
+| `views-view-fields--yse-slider.html.twig` | The fields in a row of a slider |
+| `views-view-fields--yse-gridx.html.twig` | The fields in a row of a grid |
+
+The module does not have the last two. Without them, the normal template for
+fields is used.
+
+The module also adds variables:
+
+- `options`: the settings of the format, in the first two templates and in
+  `views-view-unformatted.html.twig`.
+- `filtered_types`: the content types that the view is filtered on, in the same
+  templates and in `views-view.html.twig`. It is only set if the machine name of
+  the display contains `exclusive_rows` or `remainder_rows`, the names that
+  [YSE Views Stratify](https://github.com/slattery/yse_views_stratify) uses.
+
+`filtered_types` comes from the filter with the ID `type`. It is not set for "Is
+none of" filters. If a visitor chooses *- Any -* in an exposed filter, it has
+the value `All`.
+
+## Development
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for how to add a format.
+
+## Tests
+
+From the root of a Drupal site with `drupal/core-dev`:
+
+```bash
+vendor/bin/phpunit -c web/core web/modules/custom/yse_views_style_plugins
+```
+
+## Maintainers
+
+- [slattery](https://github.com/slattery)

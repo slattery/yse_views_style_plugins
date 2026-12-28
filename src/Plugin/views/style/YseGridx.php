@@ -3,19 +3,20 @@
 namespace Drupal\yse_views_style_plugins\Plugin\views\style;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsStyle;
 use Drupal\views\Plugin\views\style\StylePluginBase;
 
 /**
- * Style plugin to render rows in a custom slider format.
- *
- * @ViewsStyle(
- *   id = "yse_gridx",
- *   title = @Translation("YSE GridX"),
- *   help = @Translation("Renders rows for a custom slider."),
- *   theme = "views_view_yse_gridx",
- *   display_types = {"normal"}
- * )
+ * Style plugin to render rows for a custom grid.
  */
+#[ViewsStyle(
+  id: 'yse_gridx',
+  title: new TranslatableMarkup('YSE GridX'),
+  help: new TranslatableMarkup('Renders rows for a custom grid.'),
+  theme: 'views_view_yse_gridx',
+  display_types: ['normal'],
+)]
 class YseGridx extends StylePluginBase {
 
   /**
